@@ -1,0 +1,82 @@
+# ================================
+# GRC360 - Git Ignore
+# ================================
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Python virtual environment
+.venv/
+venv/
+env/
+
+# Node
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Frontend builds
+dist/
+build/
+.next/
+.vite/
+
+# IDE / editor
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs
+*.log
+logs/
+
+# Test / coverage output
+coverage/
+test-results/
+
+# Temporary files
+*.tmp
+*.temp
+
+# Local database / storage
+*.sqlite
+*.sqlite3
+
+# Docker
+docker-compose.override.yml
+
+# Uploaded evidence / local storage
+storage/
+uploads/
+
+# Secrets / certificates
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+
+# Terraform state
+*.tfstate
+*.tfstate.*
+
+# Misc
+*.swp
+*.swo
