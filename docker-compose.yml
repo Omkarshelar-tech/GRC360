@@ -1,0 +1,66 @@
+version: "3.8"
+
+services:
+  postgres:
+    image: postgres:17.2-alpine
+    container_name: grc360-postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-grc360_user}
+      # Read password from host .env (local only, gitignored). Defaults to placeholder.
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-CHANGE_ME_IN_LOCAL_ENV}
+      POSTGRES_DB: ${POSTGRES_DB:-grc360}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - grc360-network
+    # PostgreSQL port 5432 is NOT published by default.
+    # To run migrations or use DB GUI tools from the host (Mode B: Hybrid Mode),
+    # uncomment the ports section below.
+    #
+    # SECURITY TRADEOFF NOTE: Exposing this port allows local processes on the host 
+    # machine to reach the database, increasing the attack surface. Keep it commented
+    # out in production or sharing environments.
+    # ports:
+    #   - "127.0.0.1:5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: grc360-backend
+    environment:
+      # Constructs the DATABASE_URL referencing the postgres container on the docker network.
+      DATABASE_URL: postgresql://${POSTGRES_USER:-grc360_user}:${POSTGRES_PASSWORD:-CHANGE_ME_IN_LOCAL_ENV}@postgres:5432/${POSTGRES_DB:-grc360}
+    ports:
+      - "127.0.0.1:8000:8000"
+    networks:
+      - grc360-network
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: grc360-frontend
+    ports:
+      - "127.0.0.1:5173:5173"
+    networks:
+      - grc360-network
+    depends_on:
+      backend:
+        condition: service_healthy
+
+networks:
+  grc360-network:
+    driver: bridge
+
+volumes:
+  postgres_data:
